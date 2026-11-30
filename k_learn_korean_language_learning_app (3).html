@@ -1,0 +1,2056 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>K-Learn | Interactive Korean Language App</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Noto Sans KR for crisp Korean typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Fredoka', 'sans-serif'],
+                        korean: ['"Jua"', '"Noto Sans KR"', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#5b8def',
+                            600: '#3b6fd8',
+                            700: '#2b55b3',
+                            900: '#1e264f',
+                        },
+                        seoul: {
+                            red: '#ef6478',
+                            blue: '#4379e6',
+                            navy: '#1e264f',
+                            sky: '#a8cbfd',
+                            blush: '#ffccd5',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Cute Chibi Sticker Aesthetic */
+        .chibi-card {
+            border: 3px solid #1e264f;
+            box-shadow: 0 5px 0 #1e264f;
+        }
+        .chibi-card-sm {
+            border: 2.5px solid #1e264f;
+            box-shadow: 0 3px 0 #1e264f;
+        }
+        .chibi-btn {
+            border: 2.5px solid #1e264f;
+            box-shadow: 0 3px 0 #1e264f;
+            transition: transform 0.12s ease, box-shadow 0.12s ease;
+        }
+        .chibi-btn:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 0 #1e264f;
+        }
+        .chibi-btn:active:not(:disabled) {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #1e264f;
+        }
+        .sky-backdrop {
+            background: radial-gradient(circle at 50% 35%, #e8f2ff 0%, #c6defe 55%, #9ec4fc 100%);
+        }
+        .speech-bubble {
+            position: relative;
+            background: #ffffff;
+            border: 3px solid #1e264f;
+            border-radius: 9999px;
+            box-shadow: 0 4px 0 #1e264f;
+        }
+        .speech-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -11px;
+            left: 28px;
+            width: 16px;
+            height: 16px;
+            background: #ffffff;
+            border-right: 3px solid #1e264f;
+            border-bottom: 3px solid #1e264f;
+            transform: rotate(45deg);
+        }
+
+        /* Custom 3D Card Flip Utilities */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+        
+        /* Custom Scrollbar for AI Chat */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #9ec4fc;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #5b8def;
+        }
+
+        /* Pulse animation for audio playing */
+        @keyframes soundWave {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.18); }
+        }
+        .playing-audio {
+            animation: soundWave 0.6s infinite ease-in-out;
+            color: #ef6478 !important;
+        }
+
+        /* Floating sparkle animation */
+        @keyframes floatSparkle {
+            0%, 100% { transform: translateY(0) scale(1); opacity: 0.9; }
+            50% { transform: translateY(-4px) scale(1.12); opacity: 1; }
+        }
+        .sparkle-float {
+            animation: floatSparkle 2.4s infinite ease-in-out;
+        }
+
+        /* Recording pulse animation for Speaking Mode */
+        @keyframes micPulse {
+            0% { box-shadow: 0 0 0 0 rgba(239, 100, 120, 0.6); }
+            70% { box-shadow: 0 0 0 12px rgba(239, 100, 120, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 100, 120, 0); }
+        }
+        .recording-mic {
+            animation: micPulse 1.5s infinite;
+            background-color: #ef6478 !important;
+            color: #ffffff !important;
+        }
+
+        /* Cute bounce & confetti animations */
+        @keyframes mascotBounce {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            35% { transform: translateY(-6px) rotate(-4deg); }
+            70% { transform: translateY(-3px) rotate(4deg); }
+        }
+        .mascot-cheer {
+            animation: mascotBounce 0.65s ease-in-out;
+        }
+        @keyframes confettiFall {
+            0% { transform: translateY(-10vh) rotate(0deg) scale(1); opacity: 1; }
+            100% { transform: translateY(105vh) rotate(720deg) scale(0.8); opacity: 0; }
+        }
+        .confetti-piece {
+            position: fixed;
+            top: -20px;
+            z-index: 60;
+            pointer-events: none;
+            animation: confettiFall 2.4s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+        }
+    </style>
+</head>
+<body class="sky-backdrop text-seoul-navy min-h-screen flex flex-col font-sans selection:bg-seoul-red selection:text-white">
+
+    <!-- Toast Notification Container (Replaces alert()) -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Header / Navigation -->
+    <header class="bg-white/95 backdrop-blur-md border-b-[3px] border-seoul-navy sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-18 py-2.5">
+                <!-- Cute Chibi Mascot & Logo -->
+                <div class="flex items-center gap-3">
+                    <!-- Custom Inline SVG Chibi Hanbok Mascot inspired by your image -->
+                    <div id="header-mascot" onclick="cheerMascot('안녕! 화이팅! (Fighting!)')" title="Tap Ji-won for encouragement!" class="cursor-pointer w-12 h-12 rounded-full sky-backdrop border-[2.5px] border-seoul-navy shadow-[0_3px_0_#1e264f] flex items-center justify-center overflow-hidden shrink-0 transition-transform hover:scale-105">
+                        <svg viewBox="0 0 100 100" class="w-11 h-11" aria-label="Ji-won Chibi Mascot">
+                            <!-- Sparkles -->
+                            <path d="M22 18 L24 23 L29 25 L24 27 L22 32 L20 27 L15 25 L20 23 Z" fill="#ffffff"/>
+                            <path d="M80 22 L81.5 25.5 L85 27 L81.5 28.5 L80 32 L78.5 28.5 L75 27 L78.5 25.5 Z" fill="#ffffff"/>
+                            <!-- Back Hair -->
+                            <path d="M24 44 C20 65, 22 82, 32 88 L68 88 C78 82, 80 65, 76 44 Z" fill="#3a2927" stroke="#1e264f" stroke-width="3.5"/>
+                            <!-- Hanbok Dress -->
+                            <path d="M30 74 L70 74 L76 96 L24 96 Z" fill="#4379e6" stroke="#1e264f" stroke-width="3.5"/>
+                            <!-- Jeogori Collar -->
+                            <path d="M34 72 L50 84 L66 72 L60 66 L40 66 Z" fill="#ffffff" stroke="#1e264f" stroke-width="3"/>
+                            <!-- Hanbok Ribbon (Goreum) -->
+                            <path d="M44 78 L56 78 L58 88 L50 84 L42 88 Z" fill="#2b55b3" stroke="#1e264f" stroke-width="2.5"/>
+                            <!-- Chibi Face -->
+                            <circle cx="50" cy="48" r="22" fill="#ffe7dc" stroke="#1e264f" stroke-width="3.5"/>
+                            <!-- Front Hair / Bangs -->
+                            <path d="M28 45 C28 26, 72 26, 72 45 C66 36, 58 34, 52 42 C48 34, 38 35, 28 45 Z" fill="#3a2927" stroke="#1e264f" stroke-width="3.5" stroke-linejoin="round"/>
+                            <!-- Hair Flower -->
+                            <circle cx="31" cy="36" r="5.5" fill="#fff5eb" stroke="#1e264f" stroke-width="2"/>
+                            <circle cx="31" cy="36" r="2" fill="#f7b267"/>
+                            <!-- Eyes (Left open, Right happy wink) -->
+                            <circle cx="41" cy="49" r="3.5" fill="#1e264f"/>
+                            <circle cx="40" cy="48" r="1.2" fill="#ffffff"/>
+                            <path d="M55 49 Q59 44 63 49" fill="none" stroke="#1e264f" stroke-width="3" stroke-linecap="round"/>
+                            <!-- Rosy Cheeks -->
+                            <ellipse cx="36" cy="55" rx="4" ry="2.5" fill="#ff9ebb" opacity="0.85"/>
+                            <ellipse cx="64" cy="55" rx="4" ry="2.5" fill="#ff9ebb" opacity="0.85"/>
+                            <!-- Happy Smile -->
+                            <path d="M46 55 Q50 61 54 55 Z" fill="#ef6478" stroke="#1e264f" stroke-width="2" stroke-linejoin="round"/>
+                            <!-- Floating Heart -->
+                            <path d="M78 44 C78 40, 84 40, 84 44 C84 40, 90 40, 90 44 C90 49, 84 53, 84 53 C84 53, 78 49, 78 44 Z" fill="#ef6478" stroke="#1e264f" stroke-width="2"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h1 class="font-bold text-xl sm:text-2xl tracking-tight text-seoul-navy">K-Learn</h1>
+                            <span id="mascot-bubble" onclick="speakKorean('안녕! 오늘도 같이 공부해요!')" class="cursor-pointer font-korean text-xs bg-brand-100 hover:bg-brand-200 text-seoul-navy border-2 border-seoul-navy px-2.5 py-0.5 rounded-full font-bold transition">안녕!</span>
+                        </div>
+                        <p id="learner-rank-label" class="text-xs text-slate-600 font-bold hidden sm:block">🌱 Hangul Sprout • Level 1</p>
+                    </div>
+                </div>
+
+                <!-- User Stats / Progress -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <div class="hidden md:flex items-center gap-1.5 bg-emerald-100 text-seoul-navy px-3.5 py-1.5 rounded-full text-sm font-bold chibi-card-sm">
+                        <i class="fa-solid fa-crown text-emerald-600"></i>
+                        <span id="mastered-total-count">0</span>/24 Mastered
+                    </div>
+                    <div class="flex items-center gap-1.5 bg-amber-100 text-seoul-navy px-3.5 py-1.5 rounded-full text-sm font-bold chibi-card-sm">
+                        <i class="fa-solid fa-fire text-amber-500"></i>
+                        <span id="streak-count">3</span> <span class="hidden sm:inline">Days</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 bg-rose-100 text-seoul-navy px-3.5 py-1.5 rounded-full text-sm font-bold chibi-card-sm">
+                        <i class="fa-solid fa-heart text-seoul-red"></i>
+                        <span id="xp-count">120</span> XP
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pill Navigation Tabs -->
+            <nav class="flex space-x-2 overflow-x-auto py-2.5 no-scrollbar" aria-label="Tabs">
+                <button onclick="switchTab('hangul')" id="tab-hangul" class="tab-btn whitespace-nowrap py-2 px-4 rounded-full border-2 border-seoul-navy bg-brand-500 text-white shadow-[0_2px_0_#1e264f] font-bold text-sm flex items-center gap-2 transition-all">
+                    <span class="font-korean text-base">ㄱㄴㄷ</span> Hangul Chart
+                </button>
+                <button onclick="switchTab('flashcards')" id="tab-flashcards" class="tab-btn whitespace-nowrap py-2 px-4 rounded-full border-2 border-transparent font-semibold text-sm text-seoul-navy/75 hover:bg-blue-50 flex items-center gap-2 transition-all">
+                    <i class="fa-solid fa-layer-group"></i> Flashcards
+                </button>
+                <button onclick="switchTab('scramble')" id="tab-scramble" class="tab-btn whitespace-nowrap py-2 px-4 rounded-full border-2 border-transparent font-semibold text-sm text-seoul-navy/75 hover:bg-blue-50 flex items-center gap-2 transition-all">
+                    <i class="fa-solid fa-puzzle-piece"></i> Sentence Scramble
+                </button>
+                <button onclick="switchTab('grammar')" id="tab-grammar" class="tab-btn whitespace-nowrap py-2 px-4 rounded-full border-2 border-transparent font-semibold text-sm text-seoul-navy/75 hover:bg-blue-50 flex items-center gap-2 transition-all">
+                    <i class="fa-solid fa-book-open"></i> Grammar Studio
+                </button>
+                <button onclick="switchTab('quiz')" id="tab-quiz" class="tab-btn whitespace-nowrap py-2 px-4 rounded-full border-2 border-transparent font-semibold text-sm text-seoul-navy/75 hover:bg-blue-50 flex items-center gap-2 transition-all">
+                    <i class="fa-solid fa-star"></i> Practice Quiz
+                </button>
+                <button onclick="switchTab('tutor')" id="tab-tutor" class="tab-btn whitespace-nowrap py-2 px-4 rounded-full border-2 border-transparent font-semibold text-sm text-seoul-navy/75 hover:bg-blue-50 flex items-center gap-2 transition-all">
+                    <i class="fa-solid fa-heart text-seoul-red"></i> AI Tutor
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- ========================================== -->
+        <!-- SECTION 1: HANGUL ALPHABET CHART           -->
+        <!-- ========================================== -->
+        <section id="section-hangul" class="tab-section space-y-8">
+            <div class="bg-white rounded-3xl p-6 chibi-card flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 relative overflow-hidden">
+                <!-- Decorative Namsan Seoul Tower Silhouette -->
+                <svg viewBox="0 0 80 120" class="hidden md:block absolute right-56 -bottom-2 w-16 h-24 text-brand-100 pointer-events-none" fill="currentColor">
+                    <rect x="38" y="4" width="4" height="28" rx="2"/>
+                    <rect x="33" y="28" width="14" height="6" rx="3"/>
+                    <rect x="24" y="34" width="32" height="14" rx="5"/>
+                    <rect x="35" y="48" width="10" height="48"/>
+                    <path d="M10 120 Q40 82 70 120 Z"/>
+                </svg>
+
+                <div class="relative z-10">
+                    <div class="inline-flex items-center gap-1.5 bg-blue-100 text-seoul-navy border-2 border-seoul-navy px-3 py-0.5 rounded-full text-xs font-bold mb-2">
+                        <span>🇰🇷</span> 한글 마스터
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-seoul-navy">Hangul (한글) Alphabet</h2>
+                    <p class="text-slate-600 text-sm mt-1">Tap any cute tile to hear its native Korean pronunciation!</p>
+                </div>
+                <div class="flex gap-1.5 bg-blue-50 p-1.5 rounded-full border-2 border-seoul-navy relative z-10">
+                    <button onclick="filterHangul('all')" id="filter-all" class="hangul-filter px-4 py-1.5 rounded-full text-sm font-bold bg-brand-500 text-white border-2 border-seoul-navy shadow-[0_2px_0_#1e264f] transition">All</button>
+                    <button onclick="filterHangul('consonants')" id="filter-consonants" class="hangul-filter px-4 py-1.5 rounded-full text-sm font-bold text-seoul-navy hover:bg-white/70 border-2 border-transparent transition">Consonants</button>
+                    <button onclick="filterHangul('vowels')" id="filter-vowels" class="hangul-filter px-4 py-1.5 rounded-full text-sm font-bold text-seoul-navy hover:bg-white/70 border-2 border-transparent transition">Vowels</button>
+                </div>
+            </div>
+
+            <!-- Consonants Group -->
+            <div id="hangul-consonants-container" class="space-y-4">
+                <h3 class="text-lg font-bold text-seoul-navy flex items-center gap-2 bg-white/80 w-fit px-4 py-1.5 rounded-full border-2 border-seoul-navy">
+                    <span class="w-3 h-3 bg-seoul-blue rounded-full border border-seoul-navy"></span> Basic Consonants (자음)
+                </h3>
+                <div id="consonants-grid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-3.5 sm:gap-4">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <!-- Vowels Group -->
+            <div id="hangul-vowels-container" class="space-y-4">
+                <h3 class="text-lg font-bold text-seoul-navy flex items-center gap-2 bg-white/80 w-fit px-4 py-1.5 rounded-full border-2 border-seoul-navy">
+                    <span class="w-3 h-3 bg-seoul-red rounded-full border border-seoul-navy"></span> Basic Vowels (모음)
+                </h3>
+                <div id="vowels-grid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3.5 sm:gap-4">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <!-- Interactive Syllable Block Builder -->
+            <div class="bg-white rounded-[2rem] p-6 sm:p-7 chibi-card space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-seoul-navy bg-amber-100 border-2 border-seoul-navy px-3 py-0.5 rounded-full">Interactive Lab</span>
+                        <h3 class="text-xl font-bold text-seoul-navy mt-1.5">Syllable Block Builder (한글 조합기)</h3>
+                        <p class="text-xs text-slate-600 font-medium">Pick 1 Consonant + 1 Vowel to snap them into a real Korean syllable block and hear it!</p>
+                    </div>
+                    <button onclick="randomSyllable()" class="self-start sm:self-auto px-4 py-2 rounded-full bg-blue-100 hover:bg-blue-200 text-seoul-navy text-xs font-bold chibi-btn flex items-center gap-1.5">
+                        <i class="fa-solid fa-shuffle text-seoul-blue"></i> Surprise Me
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5 items-center">
+                    <!-- Consonant Picker -->
+                    <div class="bg-blue-50/80 p-4 rounded-2xl border-2 border-seoul-navy">
+                        <p class="text-xs font-bold text-seoul-navy uppercase mb-2.5 text-center">1. Consonant (초성)</p>
+                        <div id="builder-consonants" class="flex flex-wrap gap-1.5 justify-center"></div>
+                    </div>
+
+                    <!-- Combined Live Syllable Preview -->
+                    <div class="flex flex-col items-center justify-center bg-gradient-to-b from-blue-50 to-rose-50 p-5 rounded-3xl border-[3px] border-seoul-navy shadow-[0_4px_0_#1e264f] text-center">
+                        <div class="flex items-center gap-2 text-xs font-bold text-slate-500 mb-1">
+                            <span id="builder-c-label" class="bg-white px-2.5 py-0.5 rounded-full border border-seoul-navy text-seoul-navy">ㅎ</span>
+                            <span>+</span>
+                            <span id="builder-v-label" class="bg-white px-2.5 py-0.5 rounded-full border border-seoul-navy text-seoul-navy">ㅏ</span>
+                            <span>=</span>
+                        </div>
+                        <button onclick="speakBuiltSyllable()" class="group relative my-1 w-24 h-24 rounded-3xl bg-white border-[3px] border-seoul-navy shadow-[0_4px_0_#1e264f] flex items-center justify-center hover:scale-105 transition">
+                            <span id="builder-result-char" class="font-korean text-6xl font-bold text-seoul-navy">하</span>
+                            <span class="absolute -bottom-2 -right-2 w-8 h-8 rounded-full bg-seoul-red text-white border-2 border-seoul-navy flex items-center justify-center text-xs">
+                                <i id="builder-audio-icon" class="fa-solid fa-volume-high"></i>
+                            </span>
+                        </button>
+                        <p id="builder-result-rom" class="text-sm font-bold text-brand-600 mt-2">ha</p>
+                    </div>
+
+                    <!-- Vowel Picker -->
+                    <div class="bg-rose-50/80 p-4 rounded-2xl border-2 border-seoul-navy">
+                        <p class="text-xs font-bold text-seoul-navy uppercase mb-2.5 text-center">2. Vowel (중성)</p>
+                        <div id="builder-vowels" class="flex flex-wrap gap-1.5 justify-center"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- SECTION 2: VOCABULARY FLASHCARDS           -->
+        <!-- ========================================== -->
+        <section id="section-flashcards" class="tab-section hidden space-y-6">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-6 rounded-3xl chibi-card">
+                <div>
+                    <h2 class="text-2xl font-bold text-seoul-navy">Vocabulary Flashcards</h2>
+                    <p class="text-slate-600 text-sm mt-1">Tap the card to flip, or switch between Polite (<span class="font-korean font-bold">존댓말</span>) & Casual (<span class="font-korean font-bold">반말</span>).</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+                    <!-- Politeness Level Toggle -->
+                    <div class="flex items-center bg-blue-50 p-1 rounded-full border-2 border-seoul-navy" role="group" aria-label="Speech level">
+                        <button onclick="setPoliteness('polite')" id="btn-polite" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-brand-500 text-white border-2 border-seoul-navy shadow-[0_2px_0_#1e264f] transition">
+                            존댓말 Polite
+                        </button>
+                        <button onclick="setPoliteness('casual')" id="btn-casual" class="px-3.5 py-1.5 rounded-full text-xs font-bold text-seoul-navy hover:bg-white/70 border-2 border-transparent transition">
+                            반말 Casual
+                        </button>
+                    </div>
+                    <select id="deck-selector" onchange="changeDeck()" class="flex-grow sm:w-48 bg-white border-2 border-seoul-navy text-seoul-navy text-sm rounded-full focus:ring-brand-500 focus:border-brand-500 block px-4 py-2 font-bold shadow-[0_2px_0_#1e264f]">
+                        <option value="greetings">👋 Greetings & Basics</option>
+                        <option value="food">🍜 Food & Dining</option>
+                        <option value="travel">🚇 Travel & Places</option>
+                        <option value="numbers">🔢 Native Numbers</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Flashcard Interactive Stage -->
+            <div class="max-w-lg mx-auto py-2">
+                <!-- Progress Indicator -->
+                <div class="flex justify-between items-center text-sm text-seoul-navy mb-3 font-bold">
+                    <span id="card-counter" class="bg-white/90 px-3 py-1 rounded-full border-2 border-seoul-navy">Card 1 of 6</span>
+                    <div class="flex items-center gap-2">
+                        <span id="card-speech-badge" class="bg-emerald-100 text-seoul-navy border-2 border-seoul-navy px-3 py-0.5 rounded-full text-xs font-bold">존댓말 (Polite)</span>
+                        <span id="deck-badge" class="bg-blue-100 text-seoul-navy border-2 border-seoul-navy px-3 py-0.5 rounded-full text-xs font-bold">Greetings</span>
+                    </div>
+                </div>
+
+                <!-- 3D Flip Card Container -->
+                <div class="perspective-1000 w-full h-80 sm:h-96 cursor-pointer select-none" onclick="flipCard()">
+                    <div id="flashcard-inner" class="relative w-full h-full transition-transform duration-500 transform-style-3d">
+                        
+                        <!-- FRONT OF CARD -->
+                        <div class="absolute inset-0 w-full h-full bg-white rounded-[2rem] chibi-card p-6 sm:p-8 flex flex-col justify-between backface-hidden">
+                            <div class="flex justify-between items-center">
+                                <span id="card-pos" class="text-xs font-bold uppercase tracking-wider text-seoul-navy bg-amber-100 border-2 border-seoul-navy px-3 py-1 rounded-full">Greeting</span>
+                                <div class="flex items-center gap-2.5">
+                                    <!-- Speaking Mode Mic Button -->
+                                    <button id="card-mic-btn" type="button" onclick="event.stopPropagation(); togglePronunciationPractice()" title="Practice Pronunciation"
+                                        class="w-11 h-11 rounded-full bg-rose-100 hover:bg-rose-200 text-seoul-red chibi-btn flex items-center justify-center">
+                                        <i class="fa-solid fa-microphone text-base"></i>
+                                    </button>
+                                    <!-- Listen Audio Button -->
+                                    <button type="button" onclick="event.stopPropagation(); speakCurrentCard()" title="Listen"
+                                        class="w-11 h-11 rounded-full bg-blue-100 hover:bg-blue-200 text-seoul-blue chibi-btn flex items-center justify-center">
+                                        <i id="card-audio-icon" class="fa-solid fa-volume-high text-base"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="text-center my-auto space-y-3 relative">
+                                <!-- Cute Decorative Sparkles -->
+                                <span class="text-seoul-sky text-xl absolute -top-4 left-8 sparkle-float">✦</span>
+                                <span class="text-seoul-red text-base absolute -bottom-3 right-10 sparkle-float">♥</span>
+                                <h3 id="card-korean" class="font-korean text-4xl sm:text-5xl font-bold text-seoul-navy tracking-tight">안녕하세요</h3>
+                                <p id="card-romanization" class="text-lg text-brand-600 font-bold">Annyeonghaseyo</p>
+                            </div>
+
+                            <div class="text-center text-xs text-slate-500 font-bold flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-rotate text-brand-500"></i> Tap card to flip • Tap <i class="fa-solid fa-microphone text-seoul-red"></i> to speak
+                            </div>
+                        </div>
+
+                        <!-- BACK OF CARD -->
+                        <div class="absolute inset-0 w-full h-full bg-gradient-to-br from-brand-500 to-brand-700 text-white rounded-[2rem] chibi-card p-6 sm:p-8 flex flex-col justify-between backface-hidden rotate-y-180">
+                            <div class="flex justify-between items-center">
+                                <span class="text-xs font-bold uppercase tracking-wider bg-white text-seoul-navy border-2 border-seoul-navy px-3 py-1 rounded-full">English Meaning</span>
+                                <button type="button" onclick="event.stopPropagation(); speakCurrentCard()" class="w-10 h-10 rounded-full bg-white text-seoul-navy chibi-btn flex items-center justify-center">
+                                    <i class="fa-solid fa-volume-high"></i>
+                                </button>
+                            </div>
+
+                            <div class="text-center my-auto space-y-4">
+                                <h3 id="card-english" class="text-3xl sm:text-4xl font-bold text-white drop-shadow-sm">Hello / Good day</h3>
+                                <div class="bg-white text-seoul-navy rounded-2xl p-4 text-sm leading-relaxed border-2 border-seoul-navy shadow-[0_3px_0_#1e264f]">
+                                    <p id="card-note" class="font-medium">Use 존댓말 with strangers/elders; 반말 (안녕) with close friends or children.</p>
+                                </div>
+                            </div>
+
+                            <div class="text-center text-xs text-blue-100 font-bold">
+                                Tap card to flip back
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Card Controls -->
+                <div class="flex flex-wrap justify-center items-center gap-3 mt-8">
+                    <button onclick="prevCard()" class="px-5 py-3 rounded-full bg-white text-seoul-navy font-bold chibi-btn flex items-center gap-2">
+                        <i class="fa-solid fa-arrow-left"></i> Prev
+                    </button>
+                    <button id="card-master-btn" onclick="toggleCardMastered()" class="px-5 py-3 rounded-full bg-amber-100 text-seoul-navy font-bold chibi-btn flex items-center gap-2">
+                        <i class="fa-regular fa-star text-amber-500"></i> <span>Mark Mastered</span>
+                    </button>
+                    <button onclick="nextCard()" class="px-6 py-3 rounded-full bg-seoul-red text-white font-bold chibi-btn flex items-center gap-2">
+                        Next <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+
+                <!-- Speech Recognition Pronunciation Feedback Box -->
+                <div id="speech-feedback-box" class="hidden mt-6 bg-white rounded-3xl p-5 chibi-card text-center space-y-2 transition-all">
+                    <div class="flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-wider text-seoul-red">
+                        <i class="fa-solid fa-wave-square"></i> Speaking Practice
+                    </div>
+                    <p id="speech-status-text" class="text-sm font-bold text-seoul-navy">Listening... Speak the Korean phrase clearly.</p>
+                    <p id="speech-transcript" class="font-korean text-2xl font-bold text-brand-600 hidden"></p>
+                    <div id="speech-result-badge" class="hidden inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold border-2 border-seoul-navy"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- SECTION 2.5: SENTENCE SCRAMBLE (SOV)       -->
+        <!-- ========================================== -->
+        <section id="section-scramble" class="tab-section hidden max-w-2xl mx-auto space-y-6">
+            <div class="bg-white rounded-[2rem] p-6 sm:p-8 chibi-card">
+                <!-- Scramble Header -->
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-seoul-navy bg-blue-100 border-2 border-seoul-navy px-3 py-1 rounded-full">Grammar & Word Order</span>
+                        <h2 class="text-2xl font-bold text-seoul-navy mt-2">Sentence Scramble</h2>
+                    </div>
+                    <div class="text-right bg-amber-100 px-4 py-2 rounded-2xl border-2 border-seoul-navy">
+                        <p class="text-[11px] font-bold text-seoul-navy uppercase">Puzzle</p>
+                        <p id="scramble-counter" class="text-xl font-bold text-seoul-red">1 / 6</p>
+                    </div>
+                </div>
+
+                <!-- Grammar Tip Banner -->
+                <div class="bg-amber-50 border-2 border-seoul-navy rounded-2xl p-3.5 mb-6 flex items-start gap-3 text-xs text-seoul-navy">
+                    <span class="text-lg">🌸</span>
+                    <div>
+                        <span class="font-bold">Korean Word Order Tip:</span> Unlike English (Subject–Verb–Object), Korean follows <span class="font-bold underline decoration-seoul-red decoration-2">Subject – Object – Verb (SOV)</span>. The verb always comes at the very end!
+                    </div>
+                </div>
+
+                <!-- Target English Prompt -->
+                <div class="bg-blue-50/80 rounded-2xl p-5 border-2 border-seoul-navy text-center mb-6">
+                    <p class="text-xs uppercase tracking-wider font-bold text-brand-600 mb-1">Translate into Korean</p>
+                    <h3 id="scramble-english" class="text-xl sm:text-2xl font-bold text-seoul-navy">"I drink coffee."</h3>
+                    <p id="scramble-hint" class="text-xs text-slate-600 font-semibold mt-2">Hint: [I + topic] [coffee + object] [drink]</p>
+                </div>
+
+                <!-- Answer Construction Dropzone -->
+                <div class="mb-6">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-xs font-bold text-seoul-navy uppercase tracking-wider">Your Sentence</span>
+                        <button onclick="resetCurrentScramble()" class="text-xs text-seoul-red hover:underline font-bold flex items-center gap-1">
+                            <i class="fa-solid fa-rotate-left"></i> Clear
+                        </button>
+                    </div>
+                    <div id="scramble-answer-zone" class="min-h-[74px] p-3.5 bg-blue-50/50 border-[2.5px] border-dashed border-seoul-navy/40 rounded-2xl flex flex-wrap gap-2.5 items-center justify-center transition-colors">
+                        <span class="text-xs text-slate-500 font-medium">Tap word tiles below to build the sentence...</span>
+                    </div>
+                </div>
+
+                <!-- Word Bank Tiles -->
+                <div class="mb-8">
+                    <span class="block text-xs font-bold text-seoul-navy uppercase tracking-wider mb-2.5 text-center">Word Bank</span>
+                    <div id="scramble-word-bank" class="flex flex-wrap gap-2.5 justify-center">
+                        <!-- Tiles injected via JS -->
+                    </div>
+                </div>
+
+                <!-- Check / Next Actions -->
+                <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                    <button id="scramble-check-btn" onclick="checkScrambleAnswer()" class="w-full sm:w-auto px-8 py-3 rounded-full bg-brand-500 hover:bg-brand-600 text-white font-bold chibi-btn disabled:opacity-50">
+                        Check Sentence
+                    </button>
+                    <button id="scramble-listen-btn" onclick="speakScrambleTarget()" class="hidden w-full sm:w-auto px-5 py-3 rounded-full bg-blue-100 text-seoul-navy font-bold chibi-btn flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-volume-high text-seoul-blue"></i> Listen
+                    </button>
+                    <button id="scramble-next-btn" onclick="nextScramblePuzzle()" class="hidden w-full sm:w-auto px-8 py-3 rounded-full bg-seoul-red text-white font-bold chibi-btn flex items-center justify-center gap-2">
+                        Next Puzzle <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+
+                <!-- Scramble Feedback Banner -->
+                <div id="scramble-feedback" class="hidden mt-6 rounded-2xl p-4 text-sm font-bold text-center border-2 border-seoul-navy"></div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- SECTION 2.8: GRAMMAR STUDIO (BASIC-ADVANCE)-->
+        <!-- ========================================== -->
+        <section id="section-grammar" class="tab-section hidden space-y-6">
+            <!-- Header & Level Filter -->
+            <div class="bg-white rounded-3xl p-6 chibi-card flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-1.5 bg-rose-100 text-seoul-navy border-2 border-seoul-navy px-3 py-0.5 rounded-full text-xs font-bold mb-2">
+                        <span>📚</span> 문법 마스터 (TOPIK 1 → 6)
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-seoul-navy">Korean Grammar Studio</h2>
+                    <p class="text-slate-600 text-sm mt-1">Master essential Korean structures from beginner particles to advanced nuanced expressions.</p>
+                </div>
+
+                <!-- Basic / Intermediate / Advanced Pills -->
+                <div class="flex flex-wrap gap-1.5 bg-blue-50 p-1.5 rounded-full border-2 border-seoul-navy">
+                    <button onclick="filterGrammarLevel('basic')" id="glevel-basic" class="grammar-level-btn px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-brand-500 text-white border-2 border-seoul-navy shadow-[0_2px_0_#1e264f] transition">
+                        🌱 Basic (초급)
+                    </button>
+                    <button onclick="filterGrammarLevel('intermediate')" id="glevel-intermediate" class="grammar-level-btn px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold text-seoul-navy hover:bg-white/70 border-2 border-transparent transition">
+                        🌸 Intermediate (중급)
+                    </button>
+                    <button onclick="filterGrammarLevel('advanced')" id="glevel-advanced" class="grammar-level-btn px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold text-seoul-navy hover:bg-white/70 border-2 border-transparent transition">
+                        👑 Advanced (고급)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Interactive Verb Conjugator Lab -->
+            <div class="bg-white rounded-[2rem] p-6 chibi-card space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-seoul-navy bg-amber-100 border-2 border-seoul-navy px-3 py-0.5 rounded-full">Live Conjugation Lab</span>
+                        <h3 class="text-lg sm:text-xl font-bold text-seoul-navy mt-1.5">Korean Verb & Tense Transformer (동사 활용)</h3>
+                    </div>
+                    <select id="conjugator-verb-select" onchange="updateConjugationLab()" class="bg-blue-50 border-2 border-seoul-navy text-seoul-navy text-sm rounded-full px-4 py-2 font-bold shadow-[0_2px_0_#1e264f]">
+                        <option value="0">가다 (gada) — To go</option>
+                        <option value="1">먹다 (meokda) — To eat</option>
+                        <option value="2">공부하다 (gongbuhada) — To study</option>
+                        <option value="3">마시다 (masida) — To drink</option>
+                        <option value="4">보다 (boda) — To see / watch</option>
+                        <option value="5">예쁘다 (yeppeuda) — To be pretty</option>
+                    </select>
+                </div>
+
+                <div id="conjugation-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 pt-1">
+                    <!-- Populated dynamically via JS -->
+                </div>
+            </div>
+
+            <!-- Grammar Lesson Cards Grid -->
+            <div id="grammar-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- SECTION 3: INTERACTIVE PRACTICE QUIZ       -->
+        <!-- ========================================== -->
+        <section id="section-quiz" class="tab-section hidden max-w-2xl mx-auto space-y-6">
+            <div class="bg-white rounded-[2rem] p-6 sm:p-8 chibi-card">
+                <!-- Quiz Header -->
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-seoul-navy bg-rose-100 border-2 border-seoul-navy px-3 py-1 rounded-full">Knowledge Check</span>
+                        <h2 class="text-2xl font-bold text-seoul-navy mt-2">Korean Quick Quiz</h2>
+                    </div>
+                    <div class="text-right bg-blue-100 px-4 py-2 rounded-2xl border-2 border-seoul-navy">
+                        <p class="text-[11px] font-bold text-seoul-navy uppercase">Score</p>
+                        <p id="quiz-score" class="text-2xl font-bold text-brand-600">0 / 5</p>
+                    </div>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="w-full bg-blue-100 rounded-full h-4 mb-8 border-2 border-seoul-navy overflow-hidden">
+                    <div id="quiz-progress-bar" class="bg-seoul-red h-full rounded-full transition-all duration-300" style="width: 20%"></div>
+                </div>
+
+                <!-- Quiz Active Container -->
+                <div id="quiz-active-area" class="space-y-6">
+                    <div class="bg-blue-50/70 rounded-3xl p-6 text-center border-2 border-seoul-navy">
+                        <p id="quiz-prompt-label" class="text-xs font-bold uppercase tracking-wider text-brand-600 mb-2">What does this mean?</p>
+                        <div class="flex items-center justify-center gap-3">
+                            <h3 id="quiz-question" class="font-korean text-3xl sm:text-4xl font-bold text-seoul-navy">감사합니다</h3>
+                            <button onclick="speakQuizWord()" class="w-11 h-11 rounded-full bg-white text-seoul-blue chibi-btn flex items-center justify-center">
+                                <i class="fa-solid fa-volume-high"></i>
+                            </button>
+                        </div>
+                        <p id="quiz-subtext" class="text-sm font-bold text-slate-500 mt-2">Gamsahamnida</p>
+                    </div>
+
+                    <!-- Options Grid -->
+                    <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <!-- Options injected via JS -->
+                    </div>
+
+                    <!-- Feedback Banner -->
+                    <div id="quiz-feedback" class="hidden rounded-2xl p-4 flex items-center justify-between border-2 border-seoul-navy">
+                        <div class="flex items-center gap-3">
+                            <i id="quiz-feedback-icon" class="fa-solid fa-circle-check text-xl"></i>
+                            <div>
+                                <p id="quiz-feedback-title" class="font-bold text-sm">Correct!</p>
+                                <p id="quiz-feedback-desc" class="text-xs font-semibold opacity-90">+20 XP earned</p>
+                            </div>
+                        </div>
+                        <button onclick="nextQuizQuestion()" class="px-5 py-2 rounded-full bg-seoul-navy text-white text-sm font-bold hover:opacity-90 transition">
+                            Continue
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Quiz Results Container -->
+                <div id="quiz-results-area" class="hidden text-center py-8 space-y-6">
+                    <div class="w-20 h-20 bg-amber-100 text-amber-500 rounded-full border-[3px] border-seoul-navy shadow-[0_4px_0_#1e264f] flex items-center justify-center text-4xl mx-auto">
+                        <i class="fa-solid fa-trophy"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-bold text-seoul-navy">잘했어요! Quiz Completed!</h3>
+                        <p id="quiz-final-message" class="text-slate-600 font-medium mt-1">Great job practicing your Korean vocabulary.</p>
+                    </div>
+                    <div class="bg-blue-50 rounded-3xl p-4 max-w-xs mx-auto border-2 border-seoul-navy">
+                        <p class="text-xs font-bold uppercase text-seoul-navy">Final Score</p>
+                        <p id="quiz-final-score" class="text-3xl font-bold text-seoul-red mt-1">5 / 5</p>
+                    </div>
+                    <button onclick="startNewQuiz()" class="px-7 py-3 rounded-full bg-brand-500 text-white font-bold chibi-btn">
+                        Play Again
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- SECTION 4: AI KOREAN TUTOR (GEMINI API)    -->
+        <!-- ========================================== -->
+        <section id="section-tutor" class="tab-section hidden max-w-4xl mx-auto">
+            <div class="bg-white rounded-[2rem] chibi-card overflow-hidden flex flex-col h-[620px]">
+                
+                <!-- Tutor Header -->
+                <div class="bg-gradient-to-r from-brand-500 to-brand-700 text-white p-4 sm:p-5 border-b-[3px] border-seoul-navy flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-full sky-backdrop border-2 border-seoul-navy flex items-center justify-center text-2xl shadow-sm">
+                            👧🏻
+                        </div>
+                        <div>
+                            <h2 class="font-bold text-lg flex items-center gap-2">
+                                Ji-won (지원) <span class="text-xs bg-white text-seoul-navy border-2 border-seoul-navy px-2.5 py-0.5 rounded-full font-bold">AI Tutor</span>
+                            </h2>
+                            <p class="text-xs text-blue-100 font-medium">Practice conversation, grammar, or switch speech styles</p>
+                        </div>
+                {
+                    en: 'Korean is really fun!',
+                    hint: '[Korean + topic] [really] [is fun]',
+                    tokens: [
+                        { kr: '한국어는', rom: 'hangugeoneun' },
+                        { kr: '정말', rom: 'jeongmal' },
+                        { kr: '재미있어요', rom: 'jaemiisseoyo' }
+                    ]
+                }
+            ];
+
+        const GRAMMAR_LESSONS = {
+            basic: [
+                {
+                    pattern: 'N + 은 / 는',
+                    title: 'Topic Marker (As for...)',
+                    badge: 'Basic • Particle',
+                    explanation: 'Attaches to a noun to mark the main topic of the sentence. Use 는 after a vowel (저는) and 은 after a consonant (학생은).',
+                    formula: 'Vowel + 는  |  Consonant + 은',
+                    examples: [
+                        { kr: '저는 학생이에요.', rom: 'Jeoneun haksaeng-ieyo.', en: 'I am a student.' },
+                        { kr: '오늘 날씨는 좋아요.', rom: 'Oneul nalssineun joayo.', en: 'Today’s weather is nice.' }
+                    ]
+                },
+                {
+                    pattern: 'N + 을 / 를',
+                    title: 'Object Marker',
+                    badge: 'Basic • Particle',
+                    explanation: 'Marks the direct object receiving the action of the verb. Use 를 after a vowel (커피를) and 을 after a consonant (밥을).',
+                    formula: 'Vowel + 를  |  Consonant + 을',
+                    examples: [
+                        { kr: '비빔밥을 먹어요.', rom: 'Bibimbabeul meogeoyo.', en: 'I eat bibimbap.' },
+                        { kr: '한국어를 배워요.', rom: 'Hangugeoreul baewoyo.', en: 'I learn Korean.' }
+                    ]
+                },
+                {
+                    pattern: 'V/A + 아요 / 어요',
+                    title: 'Polite Present Tense (해요체)',
+                    badge: 'Basic • Conjugation',
+                    explanation: 'Standard polite ending for everyday conversation. Use 아요 if the verb stem’s last vowel is ㅏ or ㅗ; otherwise use 어요 (하다 becomes 해요).',
+                    formula: 'Stem (ㅏ/ㅗ) + 아요  |  Other + 어요  |  하다 → 해요',
+                    examples: [
+                        { kr: '집에 가요.', rom: 'Jibe gayo.', en: 'I go home.' },
+                        { kr: '영화를 봐요.', rom: 'Yeonghwareul bwayo.', en: 'I watch a movie.' }
+                    ]
+                },
+                {
+                    pattern: 'V + 고 싶어요',
+                    title: 'Expressing Desire ("Want to...")',
+                    badge: 'Basic • Expression',
+                    explanation: 'Attach 고 싶어요 directly to any verb stem to express what you want to do. In casual speech (반말), say 고 싶어.',
+                    formula: 'Verb Stem + 고 싶어요',
+                    examples: [
+                        { kr: '서울에 가고 싶어요.', rom: 'Seoure gago sipeoyo.', en: 'I want to go to Seoul.' },
+                        { kr: '떡볶이를 먹고 싶어요.', rom: 'Tteokbokkireul meokgo sipeoyo.', en: 'I want to eat tteokbokki.' }
+                    ]
+                }
+            ],
+            intermediate: [
+                {
+                    pattern: 'V/A + (으)니까',
+                    title: 'Reason & Cause ("Because / Since...")',
+                    badge: 'Intermediate • Connector',
+                    explanation: 'Gives a reason or justification, especially when followed by a suggestion (-(으)세요) or command. Stronger personal reasoning than -아/어서.',
+                    formula: 'Vowel + 니까  |  Consonant + 으니까',
+                    examples: [
+                        { kr: '비가 오니까 우산을 가져가세요.', rom: 'Biga onikka usaneul gajyeogaseyo.', en: 'Since it’s raining, please take an umbrella.' },
+                        { kr: '지금 바쁘니까 나중에 전화할게요.', rom: 'Jigeum bappeunikka najunge jeonhwahalgeyo.', en: 'Because I’m busy now, I’ll call you later.' }
+                    ]
+                },
+                {
+                    pattern: 'V + (으)ㄹ 수 있다 / 없다',
+                    title: 'Ability & Possibility ("Can / Cannot")',
+                    badge: 'Intermediate • Ability',
+                    explanation: 'Expresses whether you have the ability or possibility to do an action. Use ㄹ 수 있다 after a vowel stem and 을 수 있다 after a consonant.',
+                    formula: 'Verb Stem + (으)ㄹ 수 있어요 / 없어요',
+                    examples: [
+                        { kr: '한국어를 읽을 수 있어요!', rom: 'Hangugeoreul ilgeul su isseoyo!', en: 'I can read Korean!' },
+                        { kr: '매운 음식을 잘 못 먹어요 / 먹을 수 없어요.', rom: 'Maeun eumsigeul meogeul su eopseoyo.', en: 'I cannot eat spicy food.' }
+                    ]
+                },
+                {
+                    pattern: 'V + 아/어 보다',
+                    title: 'Trying New Experiences ("Try doing...")',
+                    badge: 'Intermediate • Experience',
+                    explanation: 'Combines a verb with 보다 (to see) to mean trying something out or having done something before (-아/어 봤어요).',
+                    formula: 'Verb Stem + 아/어 보세요 (Try it!) / 봤어요 (Have tried)',
+                    examples: [
+                        { kr: '한복을 입어 보고 싶어요.', rom: 'Hanbogeul ibeo bogo sipeoyo.', en: 'I want to try wearing a hanbok.' },
+                        { kr: '김치를 만들어 봤어요.', rom: 'Kimchireul mandeureo bwasseoyo.', en: 'I have tried making kimchi.' }
+                    ]
+                },
+                {
+                    pattern: 'V/A + (으)ㄴ/는데',
+                    title: 'Background Context & Soft Contrast',
+                    badge: 'Intermediate • Nuance',
+                    explanation: 'One of the most natural Korean connectors! Sets up background information before a question, request, or gentle contrast ("...and / ...but").',
+                    formula: 'Verb + 는데  |  Adj (Vowel) + ㄴ데  |  Adj (Consonant) + 은데',
+                    examples: [
+                        { kr: '이 카페가 유명한데 같이 갈래요?', rom: 'I kapega yumyeonghande gachi gallaeyo?', en: 'This cafe is famous—want to go together?' },
+                        { kr: '한국어는 어려운데 정말 재미있어요.', rom: 'Hangugeoneun eoryeounde jeongmal jaemiisseoyo.', en: 'Korean is difficult, yet really fun.' }
+                    ]
+                }
+            ],
+            advanced: [
+                {
+                    pattern: 'V/A + (으)ㄹ 뿐만 아니라',
+                    title: '"Not only... but also..."',
+                    badge: 'Advanced • Formal Structure',
+                    explanation: 'Used in essays, presentations, and polished speech to emphasize that an additional quality or action is also true.',
+                    formula: 'Stem + (으)ㄹ 뿐만 아니라 + Clause 2',
+                    examples: [
+                        { kr: '지원은 친절할 뿐만 아니라 한국어도 잘해요.', rom: 'Jiwoneun chinjeolhal ppunman anira hangugeodo jalhaeyo.', en: 'Ji-won is not only kind, but also speaks Korean well.' },
+                        { kr: '서울은 현대적일 뿐만 아니라 역사도 깊어요.', rom: 'Seoureun hyeondaejeogil ppunman anira yeoksado gipeoyo.', en: 'Seoul is not only modern, but also has deep history.' }
+                    ]
+                },
+                {
+                    pattern: 'V + 는 바람에',
+                    title: 'Unintended Negative Cause ("Because of...")',
+                    badge: 'Advanced • Nuance',
+                    explanation: 'Explains an unexpected event that caused an undesirable or unplanned outcome. Always pairs with past-tense results.',
+                    formula: 'Action Verb Stem + 는 바람에 + Past Result',
+                    examples: [
+                        { kr: '늦잠을 자는 바람에 기차를 놓쳤어요.', rom: 'Neutjameul janeun barame gichareul nochyeosseoyo.', en: 'Because I overslept, I missed the train.' },
+                        { kr: '갑자기 비가 오는 바람에 소풍이 취소됐어요.', rom: 'Gapjagi biga oneun barame sopung-i chwisodwaesseoyo.', en: 'Because it suddenly rained, the picnic was canceled.' }
+                    ]
+                },
+                {
+                    pattern: 'V + (으)ㄹ 뻔했다',
+                    title: 'Near Miss ("Almost did something")',
+                    badge: 'Advanced • Idiomatic',
+                    explanation: 'Expresses relief or shock when something bad or dramatic nearly happened, but fortunately did not.',
+                    formula: 'Verb Stem + (으)ㄹ 뻔했어요',
+                    examples: [
+                        { kr: '계단에서 넘어질 뻔했어요!', rom: 'Gyedaneseo neomeojil ppeonhaesseoyo!', en: 'I almost fell on the stairs!' },
+                        { kr: '지갑을 잃어버릴 뻔했어요.', rom: 'Jigabeul ireobeoril ppeonhaesseoyo.', en: 'I almost lost my wallet.' }
+                    ]
+                },
+                {
+                    pattern: 'V/A + 더라도',
+                    title: 'Strong Hypothetical Concession ("Even if...")',
+                    badge: 'Advanced • TOPIK 5–6',
+                    explanation: 'Concedes a strong hypothetical condition while insisting that the main clause still holds true regardless.',
+                    formula: 'Verb/Adj Stem + 더라도',
+                    examples: [
+                        { kr: '아무리 바쁘더라도 밥은 꼭 챙겨 드세요.', rom: 'Amuri bappeudeorado babeun kkok chaenggyeo deuseyo.', en: 'No matter how busy you are, make sure to eat.' },
+                        { kr: '실수하더라도 포기하지 마세요.', rom: 'Silsuhadeorado pogihaji maseyo.', en: 'Even if you make a mistake, don’t give up.' }
+                    ]
+                }
+            ]
+        };
+
+        const CONJUGATOR_VERBS = [
+            {
+                dict: '가다 (To go)',
+                forms: [
+                    { label: 'Polite Present (현재)', kr: '가요', rom: 'gayo', tag: '해요체' },
+                    { label: 'Polite Past (과거)', kr: '갔어요', rom: 'gasseoyo', tag: 'Past' },
+                    { label: 'Polite Future (미래)', kr: '갈 거예요', rom: 'gal geoyeyo', tag: 'Future' },
+                    { label: 'Casual Present (반말)', kr: '가', rom: 'ga', tag: '반말' }
+                ]
+            },
+            {
+                dict: '먹다 (To eat)',
+                forms: [
+                    { label: 'Polite Present (현재)', kr: '먹어요', rom: 'meogeoyo', tag: '해요체' },
+                    { label: 'Polite Past (과거)', kr: '먹었어요', rom: 'meogeosseoyo', tag: 'Past' },
+                    { label: 'Polite Future (미래)', kr: '먹을 거예요', rom: 'meogeul geoyeyo', tag: 'Future' },
+                    { label: 'Casual Present (반말)', kr: '먹어', rom: 'meogeo', tag: '반말' }
+                ]
+            },
+            {
+                dict: '공부하다 (To study)',
+                forms: [
+                    { label: 'Polite Present (현재)', kr: '공부해요', rom: 'gongbuhaeyo', tag: '해요체' },
+                    { label: 'Polite Past (과거)', kr: '공부했어요', rom: 'gongbuhaesseoyo', tag: 'Past' },
+                    { label: 'Polite Future (미래)', kr: '공부할 거예요', rom: 'gongbuhal geoyeyo', tag: 'Future' },
+                    { label: 'Casual Present (반말)', kr: '공부해', rom: 'gongbuhae', tag: '반말' }
+                ]
+            },
+            {
+                dict: '마시다 (To drink)',
+                forms: [
+                    { label: 'Polite Present (현재)', kr: '마셔요', rom: 'masyeoyo', tag: '해요체' },
+                    { label: 'Polite Past (과거)', kr: '마셨어요', rom: 'masyeosseoyo', tag: 'Past' },
+                    { label: 'Polite Future (미래)', kr: '마실 거예요', rom: 'masil geoyeyo', tag: 'Future' },
+                    { label: 'Casual Present (반말)', kr: '마셔', rom: 'masyeo', tag: '반말' }
+                ]
+            },
+            {
+                dict: '보다 (To see / watch)',
+                forms: [
+                    { label: 'Polite Present (현재)', kr: '봐요', rom: 'bwayo', tag: '해요체' },
+                    { label: 'Polite Past (과거)', kr: '봤어요', rom: 'bwasseoyo', tag: 'Past' },
+                    { label: 'Polite Future (미래)', kr: '볼 거예요', rom: 'bol geoyeyo', tag: 'Future' },
+                    { label: 'Casual Present (반말)', kr: '봐', rom: 'bwa', tag: '반말' }
+                ]
+            },
+            {
+                dict: '예쁘다 (To be pretty)',
+                forms: [
+                    { label: 'Polite Present (현재)', kr: '예뻐요', rom: 'yeppeoyo', tag: '해요체' },
+                    { label: 'Polite Past (과거)', kr: '예뻤어요', rom: 'yeppeosseoyo', tag: 'Past' },
+                    { label: 'Polite Future (미래)', kr: '예쁠 거예요', rom: 'yeppeul geoyeyo', tag: 'Future' },
+                    { label: 'Casual Present (반말)', kr: '예뻐', rom: 'yeppeo', tag: '반말' }
+                ]
+            }
+        ];
+
+        // ==========================================
+        // 2. SWEET GIRL VOICE TTS (GEMINI TTS + WEB SPEECH FALLBACK)
+        // ==========================================
+        let currentAudioEl = null;
+        const ttsAudioCache = new Map();
+
+        function base64ToArrayBuffer(base64) {
+            const binaryString = atob(base64);
+            const len = binaryString.length;
+            const bytes = new Uint8Array(len);
+            for (let i = 0; i < len; i++) {
+                bytes[i] = binaryString.charCodeAt(i);
+            }
+            return bytes.buffer;
+        }
+
+        function pcmToWav(pcm16, sampleRate) {
+            const numChannels = 1;
+            const byteRate = sampleRate * numChannels * 2;
+            const blockAlign = numChannels * 2;
+            const dataSize = pcm16.byteLength;
+            const buffer = new ArrayBuffer(44 + dataSize);
+            const view = new DataView(buffer);
+
+            const writeStr = (offset, str) => {
+                for (let i = 0; i < str.length; i++) {
+                    view.setUint8(offset + i, str.charCodeAt(i));
+                }
+            };
+
+            writeStr(0, 'RIFF');
+            view.setUint32(4, 36 + dataSize, true);
+            writeStr(8, 'WAVE');
+            writeStr(12, 'fmt ');
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true); // PCM format
+            view.setUint16(22, numChannels, true);
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, byteRate, true);
+            view.setUint16(32, blockAlign, true);
+            view.setUint16(34, 16, true);
+            writeStr(36, 'data');
+            view.setUint32(40, dataSize, true);
+
+            const pcmBytes = new Uint8Array(pcm16.buffer);
+            new Uint8Array(buffer, 44).set(pcmBytes);
+            return new Blob([buffer], { type: 'audio/wav' });
+        }
+
+        function fallbackSweetWebSpeech(text, iconElement = null) {
+            if (!('speechSynthesis' in window)) {
+                showToast('Text-to-speech is not supported in your browser.', 'error');
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'ko-KR';
+            utterance.rate = 0.92;
+            utterance.pitch = 1.28; // Sweet, bright youthful girl pitch
+
+            const voices = window.speechSynthesis.getVoices();
+            const koVoices = voices.filter(v => v.lang.toLowerCase().includes('ko'));
+            const sweetVoice = koVoices.find(v => /yuna|sunhi|sora|heami|female|woman|google 한국의/i.test(v.name)) || koVoices[0];
+            if (sweetVoice) utterance.voice = sweetVoice;
+
+            if (iconElement) {
+                iconElement.classList.add('playing-audio');
+                utterance.onend = () => iconElement.classList.remove('playing-audio');
+                utterance.onerror = () => iconElement.classList.remove('playing-audio');
+            }
+            window.speechSynthesis.speak(utterance);
+        }
+
+        async function speakKorean(text, iconElement = null) {
+            if (!text) return;
+
+            // Stop any currently playing audio
+            if (currentAudioEl) {
+                currentAudioEl.pause();
+                currentAudioEl = null;
+            }
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+
+            if (iconElement) iconElement.classList.add('playing-audio');
+
+            const playAudioUrl = (url) => {
+                const audio = new Audio(url);
+                currentAudioEl = audio;
+                audio.onended = () => {
+                    if (iconElement) iconElement.classList.remove('playing-audio');
+                    currentAudioEl = null;
+                };
+                audio.onerror = () => {
+                    if (iconElement) iconElement.classList.remove('playing-audio');
+                    currentAudioEl = null;
+                };
+                audio.play().catch(() => {
+                    if (iconElement) iconElement.classList.remove('playing-audio');
+                });
+            };
+
+            // Play from cache immediately if already synthesized
+            if (ttsAudioCache.has(text)) {
+                playAudioUrl(ttsAudioCache.get(text));
+                return;
+            }
+
+            try {
+                const apiKey = "";
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+                const payload = {
+                    contents: [{
+                        parts: [{ text: `Say cheerfully in a sweet, cute, friendly young Korean girl's voice: ${text}` }]
+                    }],
+                    generationConfig: {
+                        responseModalities: ["AUDIO"],
+                        speechConfig: {
+                            voiceConfig: {
+                                prebuiltVoiceConfig: { voiceName: "Leda" }
+                            }
+                        }
+                    },
+                    model: "gemini-2.5-flash-preview-tts"
+                };
+
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) throw new Error(`TTS HTTP ${response.status}`);
+                const result = await response.json();
+                const part = result?.candidates?.[0]?.content?.parts?.[0];
+                const audioData = part?.inlineData?.data;
+                const mimeType = part?.inlineData?.mimeType;
+
+                if (audioData && mimeType && mimeType.startsWith("audio/")) {
+                    const rateMatch = mimeType.match(/rate=(\d+)/);
+                    const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+                    const pcmData = base64ToArrayBuffer(audioData);
+                    const pcm16 = new Int16Array(pcmData);
+                    const wavBlob = pcmToWav(pcm16, sampleRate);
+                    const audioUrl = URL.createObjectURL(wavBlob);
+                    ttsAudioCache.set(text, audioUrl);
+                    playAudioUrl(audioUrl);
+                } else {
+                    throw new Error('Missing audio payload');
+                }
+            } catch (err) {
+                fallbackSweetWebSpeech(text, iconElement);
+            }
+        }
+
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+        }
+
+        // ==========================================
+        // 3. STATE MANAGEMENT
+        // ==========================================
+        let state = {
+            xp: 120,
+            streak: 3,
+            politeness: 'polite', // 'polite' (존댓말) or 'casual' (반말)
+            currentDeck: 'greetings',
+            cardIndex: 0,
+            isFlipped: false,
+            isListeningSpeech: false,
+            masteredCards: new Set(),
+            builderC: 13, // ㅎ
+            builderV: 0,  // ㅏ
+            grammarLevel: 'basic',
+            scrambleIndex: 0,
+            scrambleSelected: [],
+            scramblePool: [],
+            scrambleSolved: false,
+            quizQuestions: [],
+            quizIndex: 0,
+            quizScore: 0,
+            quizAnswered: false,
+            chatHistory: []
+        };
+
+        // ==========================================
+        // 4. UI NAVIGATION & TOASTS
+        // ==========================================
+        function launchConfetti() {
+            const symbols = ['💖', '⭐', '🌸', '✨', '🇰🇷'];
+            for (let i = 0; i < 18; i++) {
+                const el = document.createElement('div');
+                el.className = 'confetti-piece text-xl';
+                el.textContent = symbols[i % symbols.length];
+                el.style.left = `${Math.random() * 94 + 3}vw`;
+                el.style.animationDelay = `${Math.random() * 0.35}s`;
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 2800);
+            }
+        }
+
+        function cheerMascot(phrase) {
+            const mascot = document.getElementById('header-mascot');
+            const bubble = document.getElementById('mascot-bubble');
+            if (mascot) {
+                mascot.classList.remove('mascot-cheer');
+                void mascot.offsetWidth;
+                mascot.classList.add('mascot-cheer');
+            }
+            if (bubble && phrase) {
+                bubble.textContent = phrase.split('(')[0].trim();
+            }
+            speakKorean(phrase ? phrase.split('(')[0].trim() : '화이팅!');
+        }
+
+        function updateRankDisplay() {
+            const rankEl = document.getElementById('learner-rank-label');
+            if (!rankEl) return;
+            if (state.xp >= 350) {
+                rankEl.textContent = '👑 Seoul Star • Level 4';
+            } else if (state.xp >= 250) {
+                rankEl.textContent = '🌸 Hanbok Scholar • Level 3';
+            } else if (state.xp >= 175) {
+                rankEl.textContent = '✨ Hangul Explorer • Level 2';
+            } else {
+                rankEl.textContent = '🌱 Hangul Sprout • Level 1';
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = type === 'error'
+                ? 'bg-seoul-red text-white'
+                : type === 'success'
+                ? 'bg-emerald-500 text-white'
+                : 'bg-white text-seoul-navy';
+            toast.className = `${colors} px-4 py-3 rounded-full chibi-card-sm text-sm font-bold flex items-center gap-2 transition-all duration-300 transform translate-y-0 opacity-100 pointer-events-auto`;
+            toast.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-circle-exclamation' : 'fa-heart text-seoul-red'}"></i> <span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function addXP(amount) {
+            state.xp += amount;
+            const xpEl = document.getElementById('xp-count');
+            if (xpEl) xpEl.textContent = state.xp;
+            updateRankDisplay();
+        }
+
+        function addXP(amount) {
+            state.xp += amount;
+            const xpEl = document.getElementById('xp-count');
+            if (xpEl) xpEl.textContent = state.xp;
+        }
+
+        function setPoliteness(level) {
+            state.politeness = level;
+            const isPolite = level === 'polite';
+
+            // Update Flashcard toggle buttons
+            const btnPolite = document.getElementById('btn-polite');
+            const btnCasual = document.getElementById('btn-casual');
+            if (btnPolite && btnCasual) {
+                btnPolite.className = isPolite
+                    ? 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-brand-500 text-white border-2 border-seoul-navy shadow-[0_2px_0_#1e264f] transition'
+                    : 'px-3.5 py-1.5 rounded-full text-xs font-bold text-seoul-navy hover:bg-white/70 border-2 border-transparent transition';
+                btnCasual.className = !isPolite
+                    ? 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-seoul-red text-white border-2 border-seoul-navy shadow-[0_2px_0_#1e264f] transition'
+                    : 'px-3.5 py-1.5 rounded-full text-xs font-bold text-seoul-navy hover:bg-white/70 border-2 border-transparent transition';
+            }
+
+            // Update AI Tutor toggle buttons
+            const tutorPolite = document.getElementById('tutor-btn-polite');
+            const tutorCasual = document.getElementById('tutor-btn-casual');
+            if (tutorPolite && tutorCasual) {
+                tutorPolite.className = isPolite
+                    ? 'px-3 py-1 rounded-full text-xs font-bold bg-white text-seoul-navy transition'
+                    : 'px-3 py-1 rounded-full text-xs font-bold text-white hover:bg-white/20 transition';
+                tutorCasual.className = !isPolite
+                    ? 'px-3 py-1 rounded-full text-xs font-bold bg-seoul-red text-white transition'
+                    : 'px-3 py-1 rounded-full text-xs font-bold text-white hover:bg-white/20 transition';
+            }
+
+            updateFlashcardUI();
+            showToast(isPolite ? 'Switched to 존댓말 (Polite Speech)' : 'Switched to 반말 (Casual Speech)');
+        }
+
+        function switchTab(tabName) {
+            // Update buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('border-seoul-navy', 'bg-brand-500', 'text-white', 'shadow-[0_2px_0_#1e264f]', 'font-bold');
+                btn.classList.add('border-transparent', 'text-seoul-navy/75', 'font-semibold');
+            });
+            const activeBtn = document.getElementById(`tab-${tabName}`);
+            activeBtn.classList.remove('border-transparent', 'text-seoul-navy/75', 'font-semibold');
+            activeBtn.classList.add('border-seoul-navy', 'bg-brand-500', 'text-white', 'shadow-[0_2px_0_#1e264f]', 'font-bold');
+
+            // Update sections
+            document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById(`section-${tabName}`).classList.remove('hidden');
+
+            if (tabName === 'quiz' && state.quizQuestions.length === 0) {
+                startNewQuiz();
+            }
+            if (tabName === 'scramble' && state.scramblePool.length === 0) {
+                loadScramblePuzzle(state.scrambleIndex);
+            }
+            if (tabName === 'grammar') {
+                renderGrammarLessons();
+                updateConjugationLab();
+            }
+        }
+
+        // ==========================================
+        // 4.5 GRAMMAR STUDIO (BASIC TO ADVANCED)
+        // ==========================================
+        function filterGrammarLevel(level) {
+            state.grammarLevel = level;
+            document.querySelectorAll('.grammar-level-btn').forEach(btn => {
+                btn.classList.remove('bg-brand-500', 'bg-seoul-red', 'bg-amber-400', 'text-white', 'border-seoul-navy', 'shadow-[0_2px_0_#1e264f]');
+                btn.classList.add('text-seoul-navy', 'border-transparent');
+            });
+
+            const activeBtn = document.getElementById(`glevel-${level}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-seoul-navy', 'border-transparent');
+                const colorClass = level === 'basic' ? 'bg-brand-500' : level === 'intermediate' ? 'bg-seoul-red' : 'bg-seoul-navy';
+                activeBtn.classList.add(colorClass, 'text-white', 'border-seoul-navy', 'shadow-[0_2px_0_#1e264f]');
+            }
+            renderGrammarLessons();
+        }
+
+        function updateConjugationLab() {
+            const select = document.getElementById('conjugator-verb-select');
+            const grid = document.getElementById('conjugation-cards-grid');
+            if (!select || !grid) return;
+
+            const verbObj = CONJUGATOR_VERBS[parseInt(select.value, 10) || 0];
+            grid.innerHTML = verbObj.forms.map((f, idx) => {
+                const bgTints = ['bg-blue-50', 'bg-rose-50', 'bg-amber-50', 'bg-emerald-50'];
+                return `
+                    <button onclick="speakKorean('${f.kr}', this.querySelector('i'))"
+                        class="group ${bgTints[idx % bgTints.length]} hover:bg-white rounded-2xl p-4 text-left chibi-btn flex flex-col justify-between">
+                        <div class="flex justify-between items-center w-full">
+                            <span class="text-[11px] font-bold text-seoul-navy/75">${f.label}</span>
+                            <span class="w-7 h-7 rounded-full bg-white border-2 border-seoul-navy flex items-center justify-center text-xs text-seoul-blue">
+                                <i class="fa-solid fa-volume-high"></i>
+                            </span>
+                        </div>
+                        <p class="font-korean text-2xl font-bold text-seoul-navy my-2">${f.kr}</p>
+                        <div class="flex items-center justify-between w-full">
+                            <span class="text-xs font-bold text-brand-600">${f.rom}</span>
+                            <span class="text-[10px] font-bold bg-white border border-seoul-navy px-2 py-0.5 rounded-full text-seoul-navy">${f.tag}</span>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderGrammarLessons() {
+            const grid = document.getElementById('grammar-cards-grid');
+            if (!grid) return;
+
+            const lessons = GRAMMAR_LESSONS[state.grammarLevel] || GRAMMAR_LESSONS.basic;
+            grid.innerHTML = lessons.map((lesson) => `
+                <div class="bg-white rounded-[2rem] p-6 chibi-card flex flex-col justify-between space-y-4">
+                    <div class="space-y-2.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="font-korean text-xl sm:text-2xl font-bold text-seoul-red bg-rose-50 border-2 border-seoul-navy px-3.5 py-1 rounded-2xl">
+                                ${lesson.pattern}
+                            </span>
+                            <span class="text-xs font-bold bg-blue-100 text-seoul-navy border-2 border-seoul-navy px-3 py-1 rounded-full">
+                                ${lesson.badge}
+                            </span>
+                        </div>
+                        <h3 class="text-lg font-bold text-seoul-navy pt-1">${lesson.title}</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 font-medium leading-relaxed">${lesson.explanation}</p>
+                        <div class="bg-amber-50 border-2 border-seoul-navy rounded-xl px-3.5 py-2 text-xs font-bold text-seoul-navy">
+                            ✨ Formula: <span class="font-korean">${lesson.formula}</span>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2.5 pt-1">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Examples (Tap to listen)</p>
+                        ${lesson.examples.map(ex => `
+                            <div onclick="speakKorean(${JSON.stringify(ex.kr)}, this.querySelector('i'))"
+                                class="cursor-pointer bg-blue-50/70 hover:bg-blue-100/80 border-2 border-seoul-navy rounded-2xl p-3 flex items-center justify-between gap-3 transition">
+                                <div>
+                                    <p class="font-korean font-bold text-base text-seoul-navy">${ex.kr}</p>
+                                    <p class="text-xs font-bold text-brand-600">${ex.rom}</p>
+                                    <p class="text-xs text-slate-600 font-medium mt-0.5">${ex.en}</p>
+                                </div>
+                                <span class="w-9 h-9 rounded-full bg-white border-2 border-seoul-navy flex items-center justify-center text-seoul-blue shrink-0">
+                                    <i class="fa-solid fa-volume-high text-xs"></i>
+                                </span>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <div class="pt-2">
+                        <button onclick="practiceGrammarWithTutor(${JSON.stringify(lesson.pattern)}, ${JSON.stringify(lesson.title)})"
+                            class="w-full py-2.5 px-4 rounded-full bg-brand-500 hover:bg-brand-600 text-white text-xs sm:text-sm font-bold chibi-btn flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-heart text-rose-200"></i> Practice "${lesson.pattern}" with Ji-won
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function practiceGrammarWithTutor(pattern, title) {
+            switchTab('tutor');
+            startRoleplayMission(
+                `Grammar Drill: ${pattern}`,
+                `Help me practice the Korean grammar pattern "${pattern}" (${title})! Give me a quick fill-in-the-blank or translation mini-challenge and wait for my answer.`
+            );
+        }
+
+        // ==========================================
+        // 5. HANGUL CHART RENDERING
+        // ==========================================
+        function renderHangulChart() {
+            const cGrid = document.getElementById('consonants-grid');
+            const vGrid = document.getElementById('vowels-grid');
+
+            cGrid.innerHTML = HANGUL_DATA.consonants.map(item => `
+                <button onclick="speakKorean('${item.sample}', this.querySelector('i'))"
+                    class="group bg-white hover:bg-blue-50 rounded-3xl p-4 flex flex-col items-center justify-between chibi-btn">
+                    <div class="w-full flex justify-between items-center text-xs font-bold text-slate-400">
+                        <span>${item.name}</span>
+                        <i class="fa-solid fa-volume-low group-hover:text-seoul-blue transition"></i>
+                    </div>
+                    <span class="font-korean text-3xl sm:text-4xl font-bold text-seoul-navy my-2">${item.char}</span>
+                    <span class="text-xs font-bold text-seoul-navy bg-blue-100 border-2 border-seoul-navy px-3 py-0.5 rounded-full">${item.rom}</span>
+                </button>
+            `).join('');
+
+            vGrid.innerHTML = HANGUL_DATA.vowels.map(item => `
+                <button onclick="speakKorean('${item.sample}', this.querySelector('i'))"
+                    class="group bg-white hover:bg-rose-50 rounded-3xl p-4 flex flex-col items-center justify-between chibi-btn">
+                    <div class="w-full flex justify-between items-center text-xs font-bold text-slate-400">
+                        <span>${item.name}</span>
+                        <i class="fa-solid fa-volume-low group-hover:text-seoul-red transition"></i>
+                    </div>
+                    <span class="font-korean text-3xl sm:text-4xl font-bold text-seoul-navy my-2">${item.char}</span>
+                    <span class="text-xs font-bold text-seoul-navy bg-rose-100 border-2 border-seoul-navy px-3 py-0.5 rounded-full">${item.rom}</span>
+                </button>
+            `).join('');
+        }
+
+        function filterHangul(filter) {
+            document.querySelectorAll('.hangul-filter').forEach(btn => {
+                btn.classList.remove('bg-brand-500', 'text-white', 'border-seoul-navy', 'shadow-[0_2px_0_#1e264f]');
+                btn.classList.add('text-seoul-navy', 'border-transparent');
+            });
+            const active = document.getElementById(`filter-${filter}`);
+            active.classList.add('bg-brand-500', 'text-white', 'border-seoul-navy', 'shadow-[0_2px_0_#1e264f]');
+            active.classList.remove('text-seoul-navy', 'border-transparent');
+
+            document.getElementById('hangul-consonants-container').classList.toggle('hidden', filter === 'vowels');
+            document.getElementById('hangul-vowels-container').classList.toggle('hidden', filter === 'consonants');
+        }
+
+        // ==========================================
+        // 5.5 HANGUL SYLLABLE BLOCK BUILDER
+        // ==========================================
+        const BUILDER_INITIALS = [
+            { char: 'ㄱ', rom: 'g', choIdx: 0 },
+            { char: 'ㄴ', rom: 'n', choIdx: 2 },
+            { char: 'ㄷ', rom: 'd', choIdx: 3 },
+            { char: 'ㄹ', rom: 'r', choIdx: 5 },
+            { char: 'ㅁ', rom: 'm', choIdx: 6 },
+            { char: 'ㅂ', rom: 'b', choIdx: 7 },
+            { char: 'ㅅ', rom: 's', choIdx: 9 },
+            { char: 'ㅇ', rom: '',  choIdx: 11 },
+            { char: 'ㅈ', rom: 'j', choIdx: 12 },
+            { char: 'ㅊ', rom: 'ch', choIdx: 14 },
+            { char: 'ㅋ', rom: 'k', choIdx: 15 },
+            { char: 'ㅌ', rom: 't', choIdx: 16 },
+            { char: 'ㅍ', rom: 'p', choIdx: 17 },
+            { char: 'ㅎ', rom: 'h', choIdx: 18 }
+        ];
+
+        const BUILDER_MEDIALS = [
+            { char: 'ㅏ', rom: 'a',   jungIdx: 0 },
+            { char: 'ㅑ', rom: 'ya',  jungIdx: 2 },
+            { char: 'ㅓ', rom: 'eo',  jungIdx: 4 },
+            { char: 'ㅕ', rom: 'yeo', jungIdx: 6 },
+            { char: 'ㅗ', rom: 'o',   jungIdx: 8 },
+            { char: 'ㅛ', rom: 'yo',  jungIdx: 12 },
+            { char: 'ㅜ', rom: 'u',   jungIdx: 13 },
+            { char: 'ㅠ', rom: 'yu',  jungIdx: 17 },
+            { char: 'ㅡ', rom: 'eu',  jungIdx: 18 },
+            { char: 'ㅣ', rom: 'i',   jungIdx: 20 }
+        ];
+
+        function renderSyllableBuilder() {
+            const cWrap = document.getElementById('builder-consonants');
+            const vWrap = document.getElementById('builder-vowels');
+            if (!cWrap || !vWrap) return;
+
+            cWrap.innerHTML = BUILDER_INITIALS.map((c, idx) => `
+                <button onclick="selectBuilderConsonant(${idx})"
+                    class="w-9 h-9 rounded-xl font-korean font-bold text-base border-2 border-seoul-navy transition
+                    ${state.builderC === idx ? 'bg-brand-500 text-white shadow-[0_2px_0_#1e264f]' : 'bg-white text-seoul-navy hover:bg-blue-100'}">
+                    ${c.char}
+                </button>
+            `).join('');
+
+            vWrap.innerHTML = BUILDER_MEDIALS.map((v, idx) => `
+                <button onclick="selectBuilderVowel(${idx})"
+                    class="w-9 h-9 rounded-xl font-korean font-bold text-base border-2 border-seoul-navy transition
+                    ${state.builderV === idx ? 'bg-seoul-red text-white shadow-[0_2px_0_#1e264f]' : 'bg-white text-seoul-navy hover:bg-rose-100'}">
+                    ${v.char}
+                </button>
+            `).join('');
+
+            const cObj = BUILDER_INITIALS[state.builderC];
+            const vObj = BUILDER_MEDIALS[state.builderV];
+            const syllableCode = 0xAC00 + (cObj.choIdx * 21 + vObj.jungIdx) * 28;
+            const syllableChar = String.fromCharCode(syllableCode);
+
+            document.getElementById('builder-c-label').textContent = cObj.char;
+            document.getElementById('builder-v-label').textContent = vObj.char;
+            document.getElementById('builder-result-char').textContent = syllableChar;
+            document.getElementById('builder-result-rom').textContent = `${cObj.rom}${vObj.rom}`;
+        }
+
+        function selectBuilderConsonant(idx) {
+            state.builderC = idx;
+            renderSyllableBuilder();
+            speakBuiltSyllable();
+        }
+
+        function selectBuilderVowel(idx) {
+            state.builderV = idx;
+            renderSyllableBuilder();
+            speakBuiltSyllable();
+        }
+
+        function randomSyllable() {
+            state.builderC = Math.floor(Math.random() * BUILDER_INITIALS.length);
+            state.builderV = Math.floor(Math.random() * BUILDER_MEDIALS.length);
+            renderSyllableBuilder();
+            speakBuiltSyllable();
+            addXP(3);
+        }
+
+        function speakBuiltSyllable() {
+            const char = document.getElementById('builder-result-char')?.textContent;
+            const icon = document.getElementById('builder-audio-icon');
+            if (char) speakKorean(char, icon);
+        }
+
+        // ==========================================
+        // 6. FLASHCARDS LOGIC
+        // ==========================================
+        function getActiveCardText(card) {
+            const isCasual = state.politeness === 'casual';
+            return {
+                kr: isCasual && card.casualKr ? card.casualKr : card.kr,
+                rom: isCasual && card.casualRom ? card.casualRom : card.rom
+            };
+        }
+
+        function updateFlashcardUI() {
+            const deck = VOCAB_DECKS[state.currentDeck];
+            const card = deck[state.cardIndex];
+            const activeText = getActiveCardText(card);
+            const isCasual = state.politeness === 'casual';
+
+            // Reset flip state & speech feedback smoothly
+            state.isFlipped = false;
+            document.getElementById('flashcard-inner').classList.remove('rotate-y-180');
+            document.getElementById('speech-feedback-box').classList.add('hidden');
+
+            document.getElementById('card-counter').textContent = `Card ${state.cardIndex + 1} of ${deck.length}`;
+            const selectEl = document.getElementById('deck-selector');
+            document.getElementById('deck-badge').textContent = selectEl.options[selectEl.selectedIndex].text.replace(/^[^\w]+/, '');
+
+            const speechBadge = document.getElementById('card-speech-badge');
+            if (speechBadge) {
+                speechBadge.textContent = isCasual ? '반말 (Casual)' : '존댓말 (Polite)';
+                speechBadge.className = isCasual
+                    ? 'bg-rose-100 text-seoul-navy border-2 border-seoul-navy px-3 py-0.5 rounded-full text-xs font-bold'
+                    : 'bg-emerald-100 text-seoul-navy border-2 border-seoul-navy px-3 py-0.5 rounded-full text-xs font-bold';
+            }
+
+            document.getElementById('card-korean').textContent = activeText.kr;
+            document.getElementById('card-romanization').textContent = activeText.rom;
+            document.getElementById('card-english').textContent = card.en;
+            document.getElementById('card-pos').textContent = card.pos;
+            document.getElementById('card-note').textContent = card.note;
+
+            // Update Mastered button state
+            const cardKey = `${state.currentDeck}-${state.cardIndex}`;
+            const isMastered = state.masteredCards.has(cardKey);
+            const masterBtn = document.getElementById('card-master-btn');
+            if (masterBtn) {
+                masterBtn.className = isMastered
+                    ? 'px-5 py-3 rounded-full bg-emerald-200 text-seoul-navy font-bold chibi-btn flex items-center gap-2'
+                    : 'px-5 py-3 rounded-full bg-amber-100 text-seoul-navy font-bold chibi-btn flex items-center gap-2';
+                masterBtn.innerHTML = isMastered
+                    ? '<i class="fa-solid fa-star text-emerald-600"></i> <span>Mastered!</span>'
+                    : '<i class="fa-regular fa-star text-amber-500"></i> <span>Mark Mastered</span>';
+            }
+        }
+
+        function toggleCardMastered() {
+            const cardKey = `${state.currentDeck}-${state.cardIndex}`;
+            if (state.masteredCards.has(cardKey)) {
+                state.masteredCards.delete(cardKey);
+                showToast('Removed from Mastered list.');
+            } else {
+                state.masteredCards.add(cardKey);
+                addXP(10);
+                launchConfetti();
+                showToast('대박! Card marked as Mastered! +10 XP', 'success');
+            }
+            const countEl = document.getElementById('mastered-total-count');
+            if (countEl) countEl.textContent = state.masteredCards.size;
+            updateFlashcardUI();
+        }
+
+        function flipCard() {
+            state.isFlipped = !state.isFlipped;
+            const inner = document.getElementById('flashcard-inner');
+            if (state.isFlipped) {
+                inner.classList.add('rotate-y-180');
+            } else {
+                inner.classList.remove('rotate-y-180');
+            }
+        }
+
+        function nextCard() {
+            const deck = VOCAB_DECKS[state.currentDeck];
+            state.cardIndex = (state.cardIndex + 1) % deck.length;
+            updateFlashcardUI();
+            addXP(2);
+        }
+
+        function prevCard() {
+            const deck = VOCAB_DECKS[state.currentDeck];
+            state.cardIndex = (state.cardIndex - 1 + deck.length) % deck.length;
+            updateFlashcardUI();
+        }
+
+        function changeDeck() {
+            state.currentDeck = document.getElementById('deck-selector').value;
+            state.cardIndex = 0;
+            updateFlashcardUI();
+        }
+
+        function speakCurrentCard() {
+            const card = VOCAB_DECKS[state.currentDeck][state.cardIndex];
+            const activeText = getActiveCardText(card);
+            speakKorean(activeText.kr, document.getElementById('card-audio-icon'));
+        }
+
+        // ==========================================
+        // 6.5 SPEECH RECOGNITION PRONUNCIATION MODE
+        // ==========================================
+        let speechRecognizer = null;
+
+        function togglePronunciationPractice() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                showToast('Speech recognition is not supported in this browser. Try Chrome or Edge!', 'error');
+                return;
+            }
+
+            if (state.isListeningSpeech && speechRecognizer) {
+                speechRecognizer.stop();
+                return;
+            }
+
+            const targetCard = VOCAB_DECKS[state.currentDeck][state.cardIndex];
+            const activeText = getActiveCardText(targetCard);
+            const feedbackBox = document.getElementById('speech-feedback-box');
+            const statusText = document.getElementById('speech-status-text');
+            const transcriptEl = document.getElementById('speech-transcript');
+            const badgeEl = document.getElementById('speech-result-badge');
+            const micBtn = document.getElementById('card-mic-btn');
+
+            speechRecognizer = new SpeechRecognition();
+            speechRecognizer.lang = 'ko-KR';
+            speechRecognizer.interimResults = false;
+            speechRecognizer.maxAlternatives = 1;
+
+            speechRecognizer.onstart = () => {
+                state.isListeningSpeech = true;
+                micBtn.classList.add('recording-mic');
+                feedbackBox.classList.remove('hidden');
+                transcriptEl.classList.add('hidden');
+                badgeEl.classList.add('hidden');
+                statusText.textContent = `Listening... Say "${activeText.kr}" (${activeText.rom})`;
+            };
+
+            speechRecognizer.onresult = (event) => {
+                const spoken = event.results[0][0].transcript;
+                evaluatePronunciation(spoken, activeText.kr);
+            };
+
+            speechRecognizer.onerror = (event) => {
+                statusText.textContent = event.error === 'no-speech'
+                    ? 'No speech detected. Tap the mic and try again!'
+                    : `Microphone error: ${event.error}`;
+            };
+
+            speechRecognizer.onend = () => {
+                state.isListeningSpeech = false;
+                micBtn.classList.remove('recording-mic');
+            };
+
+            speechRecognizer.start();
+        }
+
+        function evaluatePronunciation(spoken, target) {
+            const statusText = document.getElementById('speech-status-text');
+            const transcriptEl = document.getElementById('speech-transcript');
+            const badgeEl = document.getElementById('speech-result-badge');
+
+            // Normalize punctuation and whitespace for fair comparison
+            const normalize = (s) => s.replace(/[?.!,\s/]/g, '');
+            const cleanSpoken = normalize(spoken);
+            // Handle cards with "네 / 아니요" alternatives
+            const validTargets = target.split('/').map(t => normalize(t));
+
+            transcriptEl.textContent = `You said: "${spoken}"`;
+            transcriptEl.classList.remove('hidden');
+            badgeEl.classList.remove('hidden');
+
+            const isMatch = validTargets.some(t => cleanSpoken === t || cleanSpoken.includes(t) || t.includes(cleanSpoken) && cleanSpoken.length >= 2);
+
+            if (isMatch) {
+                statusText.textContent = '완벽해요! Awesome pronunciation!';
+                badgeEl.className = 'inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-seoul-navy border-2 border-seoul-navy';
+                badgeEl.innerHTML = '<i class="fa-solid fa-heart text-seoul-red"></i> Great Match! +15 XP';
+                addXP(15);
+                launchConfetti();
+            } else {
+                statusText.textContent = 'Close! Listen to the speaker icon and try again.';
+                badgeEl.className = 'inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-seoul-navy border-2 border-seoul-navy';
+                badgeEl.innerHTML = `<i class="fa-solid fa-rotate-right text-amber-600"></i> Expected: ${target}`;
+            }
+        }
+
+        // ==========================================
+        // 6.8 SENTENCE SCRAMBLE PUZZLE ENGINE
+        // ==========================================
+        function loadScramblePuzzle(index) {
+            const puzzle = SCRAMBLE_PUZZLES[index];
+            state.scrambleSolved = false;
+            state.scrambleSelected = [];
+            // Create indexed token objects and shuffle them
+            state.scramblePool = puzzle.tokens
+                .map((tok, i) => ({ ...tok, id: i, used: false }))
+                .sort(() => 0.5 - Math.random());
+
+            document.getElementById('scramble-counter').textContent = `${index + 1} / ${SCRAMBLE_PUZZLES.length}`;
+            document.getElementById('scramble-english').textContent = `"${puzzle.en}"`;
+            document.getElementById('scramble-hint').textContent = `Structure: ${puzzle.hint}`;
+
+            document.getElementById('scramble-feedback').classList.add('hidden');
+            document.getElementById('scramble-check-btn').classList.remove('hidden');
+            document.getElementById('scramble-listen-btn').classList.add('hidden');
+            document.getElementById('scramble-next-btn').classList.add('hidden');
+
+            renderScrambleBoard();
+        }
+
+        function renderScrambleBoard() {
+            const answerZone = document.getElementById('scramble-answer-zone');
+            const wordBank = document.getElementById('scramble-word-bank');
+
+            if (state.scrambleSelected.length === 0) {
+                answerZone.innerHTML = `<span class="text-xs text-slate-500 font-medium">Tap word tiles below to build the sentence...</span>`;
+            } else {
+                answerZone.innerHTML = state.scrambleSelected.map((tok, idx) => `
+                    <button onclick="removeScrambleToken(${idx})" ${state.scrambleSolved ? 'disabled' : ''}
+                        class="px-4 py-2 rounded-2xl bg-brand-500 text-white font-korean font-bold text-base chibi-btn flex flex-col items-center">
+                        <span>${tok.kr}</span>
+                        <span class="text-[10px] font-sans font-semibold text-blue-100">${tok.rom}</span>
+                    </button>
+                `).join('');
+            }
+
+            wordBank.innerHTML = state.scramblePool.map((tok) => `
+                <button onclick="selectScrambleToken(${tok.id})" ${tok.used || state.scrambleSolved ? 'disabled' : ''}
+                    class="px-4 py-2.5 rounded-2xl font-korean font-bold text-base transition flex flex-col items-center
+                    ${tok.used
+                        ? 'border-2 border-slate-200 bg-slate-100 text-slate-300 cursor-not-allowed'
+                        : 'bg-white text-seoul-navy chibi-btn'}">
+                    <span>${tok.kr}</span>
+                    <span class="text-[11px] font-sans font-semibold text-slate-500">${tok.rom}</span>
+                </button>
+            `).join('');
+        }
+
+        function selectScrambleToken(tokenId) {
+            if (state.scrambleSolved) return;
+            const token = state.scramblePool.find(t => t.id === tokenId);
+            if (!token || token.used) return;
+            token.used = true;
+            state.scrambleSelected.push(token);
+            speakKorean(token.kr);
+            renderScrambleBoard();
+        }
+
+        function removeScrambleToken(selectedIndex) {
+            if (state.scrambleSolved) return;
+            const [removed] = state.scrambleSelected.splice(selectedIndex, 1);
+            const poolToken = state.scramblePool.find(t => t.id === removed.id);
+            if (poolToken) poolToken.used = false;
+            renderScrambleBoard();
+        }
+
+        function resetCurrentScramble() {
+            if (state.scrambleSolved) return;
+            state.scrambleSelected = [];
+            state.scramblePool.forEach(t => t.used = false);
+            document.getElementById('scramble-feedback').classList.add('hidden');
+            renderScrambleBoard();
+        }
+
+        function checkScrambleAnswer() {
+            const puzzle = SCRAMBLE_PUZZLES[state.scrambleIndex];
+            const feedbackEl = document.getElementById('scramble-feedback');
+
+            if (state.scrambleSelected.length < puzzle.tokens.length) {
+                showToast('Place all word tiles into the sentence box first!', 'error');
+                return;
+            }
+
+            const userSentence = state.scrambleSelected.map(t => t.kr).join(' ');
+            const correctSentence = puzzle.tokens.map(t => t.kr).join(' ');
+
+            feedbackEl.classList.remove('hidden');
+
+            if (userSentence === correctSentence) {
+                state.scrambleSolved = true;
+                addXP(25);
+                launchConfetti();
+                feedbackEl.className = 'mt-6 rounded-2xl p-4 text-sm font-bold text-center bg-emerald-100 text-seoul-navy border-2 border-seoul-navy';
+                feedbackEl.innerHTML = `<i class="fa-solid fa-heart text-seoul-red mr-1"></i> <strong>완벽해요! (Perfect!)</strong> +25 XP — <span class="font-korean font-bold">${correctSentence}</span>`;
+                document.getElementById('scramble-check-btn').classList.add('hidden');
+                document.getElementById('scramble-listen-btn').classList.remove('hidden');
+                document.getElementById('scramble-next-btn').classList.remove('hidden');
+                renderScrambleBoard();
+                speakKorean(correctSentence);
+            } else {
+                feedbackEl.className = 'mt-6 rounded-2xl p-4 text-sm font-bold text-center bg-rose-100 text-seoul-navy border-2 border-seoul-navy';
+                feedbackEl.innerHTML = `<i class="fa-solid fa-circle-xmark text-seoul-red mr-1"></i> Not quite right! Remember: Korean puts the <strong>verb at the end</strong>. Try rearranging!`;
+            }
+        }
+
+        function speakScrambleTarget() {
+            const puzzle = SCRAMBLE_PUZZLES[state.scrambleIndex];
+            speakKorean(puzzle.tokens.map(t => t.kr).join(' '));
+        }
+
+        function nextScramblePuzzle() {
+            state.scrambleIndex = (state.scrambleIndex + 1) % SCRAMBLE_PUZZLES.length;
+            loadScramblePuzzle(state.scrambleIndex);
+        }
+
+        // ==========================================
+        // 7. PRACTICE QUIZ LOGIC
+        // ==========================================
+        function startNewQuiz() {
+            const allCards = Object.values(VOCAB_DECKS).flat();
+            const shuffled = [...allCards].sort(() => 0.5 - Math.random());
+            state.quizQuestions = shuffled.slice(0, 5).map(correctCard => {
+                const distractors = allCards
+                    .filter(c => c.kr !== correctCard.kr)
+                    .sort(() => 0.5 - Math.random())
+                    .slice(0, 3);
+                const options = [correctCard, ...distractors].sort(() => 0.5 - Math.random());
+                return { correct: correctCard, options };
+            });
+
+            state.quizIndex = 0;
+            state.quizScore = 0;
+            document.getElementById('quiz-score').textContent = `0 / 5`;
+            document.getElementById('quiz-active-area').classList.remove('hidden');
+            document.getElementById('quiz-results-area').classList.add('hidden');
+            renderQuizQuestion();
+        }
+
+        function renderQuizQuestion() {
+            state.quizAnswered = false;
+            const q = state.quizQuestions[state.quizIndex];
+            document.getElementById('quiz-progress-bar').style.width = `${((state.quizIndex + 1) / 5) * 100}%`;
+            document.getElementById('quiz-question').textContent = q.correct.kr;
+            document.getElementById('quiz-subtext').textContent = q.correct.rom;
+            document.getElementById('quiz-feedback').classList.add('hidden');
+
+            const optionsEl = document.getElementById('quiz-options');
+            optionsEl.innerHTML = q.options.map((opt, idx) => `
+                <button onclick="selectQuizOption(${idx})" id="quiz-opt-${idx}"
+                    class="p-4 rounded-2xl bg-white text-left font-bold text-seoul-navy chibi-btn">
+                    ${opt.en}
+                </button>
+            `).join('');
+        }
+
+        function selectQuizOption(idx) {
+            if (state.quizAnswered) return;
+            state.quizAnswered = true;
+
+            const q = state.quizQuestions[state.quizIndex];
+            const selected = q.options[idx];
+            const isCorrect = selected.kr === q.correct.kr;
+            const feedback = document.getElementById('quiz-feedback');
+            const icon = document.getElementById('quiz-feedback-icon');
+            const title = document.getElementById('quiz-feedback-title');
+            const desc = document.getElementById('quiz-feedback-desc');
+
+            q.options.forEach((opt, i) => {
+                const btn = document.getElementById(`quiz-opt-${i}`);
+                btn.disabled = true;
+                if (opt.kr === q.correct.kr) {
+                    btn.classList.add('!bg-emerald-200', 'text-seoul-navy');
+                } else if (i === idx && !isCorrect) {
+                    btn.classList.add('!bg-rose-200', 'text-seoul-navy');
+                }
+            });
+
+            feedback.classList.remove('hidden', 'bg-emerald-100', 'bg-rose-100');
+            if (isCorrect) {
+                state.quizScore++;
+                addXP(20);
+                document.getElementById('quiz-score').textContent = `${state.quizScore} / 5`;
+                feedback.classList.add('bg-emerald-100', 'text-seoul-navy');
+                icon.className = 'fa-solid fa-heart text-xl text-seoul-red';
+                title.textContent = '정답이에요! (Correct!)';
+                desc.textContent = '+20 XP earned';
+                speakKorean(q.correct.kr);
+            } else {
+                feedback.classList.add('bg-rose-100', 'text-seoul-navy');
+                icon.className = 'fa-solid fa-circle-xmark text-xl text-seoul-red';
+                title.textContent = 'Not quite!';
+                desc.textContent = `Correct answer: ${q.correct.en}`;
+            }
+        }
+
+        function nextQuizQuestion() {
+            state.quizIndex++;
+            if (state.quizIndex >= 5) {
+                document.getElementById('quiz-active-area').classList.add('hidden');
+                document.getElementById('quiz-results-area').classList.remove('hidden');
+                document.getElementById('quiz-final-score').textContent = `${state.quizScore} / 5`;
+                if (state.quizScore >= 4) launchConfetti();
+            } else {
+                renderQuizQuestion();
+            }
+        }
+
+        function speakQuizWord() {
+            const q = state.quizQuestions[state.quizIndex];
+            if (q) speakKorean(q.correct.kr);
+        }
+
+        // ==========================================
+        // 8. AI KOREAN TUTOR (GEMINI API)
+        // ==========================================
+        async function callGeminiTutor(userMessage) {
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            const styleInstruction = state.politeness === 'casual'
+                ? 'The learner has toggled CASUAL mode (반말 / Banmal). Reply primarily using warm, natural casual Korean (반말) suitable between close friends, while noting how it differs from polite speech when helpful.'
+                : 'The learner has toggled POLITE mode (존댓말 / Jondaetmal). Reply using polite, standard Korean (해요체) suitable for everyday respectful conversation.';
+
+            const systemPrompt = `You are Ji-won (지원), a warm, encouraging, and expert Korean language tutor.
+${styleInstruction}
+Always format Korean phrases clearly with Hangul, Romanization in parentheses, and English translation. Keep explanations concise, structured, and beginner-friendly.`;
+
+            state.chatHistory.push({ role: 'user', parts: [{ text: userMessage }] });
+
+            const payload = {
+                contents: state.chatHistory,
+                systemInstruction: { parts: [{ text: systemPrompt }] }
+            };
+
+            const delays = [1000, 2000, 4000];
+            for (let attempt = 0; attempt <= delays.length; attempt++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    const result = await response.json();
+                    const reply = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (reply) {
+                        state.chatHistory.push({ role: 'model', parts: [{ text: reply }] });
+                        return reply;
+                    }
+                    throw new Error('Empty response');
+                } catch (err) {
+                    if (attempt === delays.length) throw err;
+                    await new Promise(res => setTimeout(res, delays[attempt]));
+                }
+            }
+        }
+
+        function appendChatMessage(sender, text) {
+            const container = document.getElementById('chat-messages');
+            const wrapper = document.createElement('div');
+
+            if (sender === 'user') {
+                wrapper.className = 'flex justify-end';
+                wrapper.innerHTML = `
+                    <div class="bg-brand-500 text-white rounded-3xl rounded-tr-sm px-5 py-3 max-w-md text-sm font-medium border-2 border-seoul-navy shadow-[0_3px_0_#1e264f]">
+                        ${escapeHtml(text)}
+                    </div>
+                `;
+            } else {
+                const koreanMatch = text.match(/[\uAC00-\uD7AF\s?!.,]+/g);
+                const speakableKorean = koreanMatch ? koreanMatch.join(' ').trim() : '';
+                const formatted = escapeHtml(text)
+                    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                    .replace(/\n/g, '<br>');
+
+                wrapper.className = 'flex items-start gap-3 max-w-2xl';
+                wrapper.innerHTML = `
+                    <div class="w-9 h-9 rounded-full sky-backdrop border-2 border-seoul-navy text-seoul-navy flex items-center justify-center font-korean font-bold text-xs shrink-0 mt-1">
+                        지원
+                    </div>
+                    <div class="bg-white border-2 border-seoul-navy rounded-3xl rounded-tl-sm p-4 shadow-[0_3px_0_#1e264f] text-sm text-seoul-navy space-y-2">
+                        <div class="leading-relaxed font-medium">${formatted}</div>
+                        ${speakableKorean ? `
+                            <button onclick="speakKorean(${JSON.stringify(speakableKorean)})" class="mt-2 inline-flex items-center gap-1.5 text-xs font-bold text-seoul-navy bg-blue-100 hover:bg-blue-200 px-3 py-1 rounded-full border-2 border-seoul-navy transition">
+                                <i class="fa-solid fa-volume-high text-seoul-blue"></i> Listen to Korean
+                            </button>
+                        ` : ''}
+                    </div>
+                `;
+            }
+
+            container.appendChild(wrapper);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        async function handleChatSubmit(event) {
+            event.preventDefault();
+            const input = document.getElementById('chat-input');
+            const submitBtn = document.getElementById('chat-submit-btn');
+            const message = input.value.trim();
+            if (!message) return;
+
+            input.value = '';
+            appendChatMessage('user', message);
+            submitBtn.disabled = true;
+
+            const container = document.getElementById('chat-messages');
+            const typingId = 'typing-' + Date.now();
+            const typingEl = document.createElement('div');
+            typingEl.id = typingId;
+            typingEl.className = 'flex items-center gap-2 text-xs text-slate-400 pl-11';
+            typingEl.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin text-brand-500"></i> Ji-won is typing...`;
+            container.appendChild(typingEl);
+            container.scrollTop = container.scrollHeight;
+
+            try {
+                const reply = await callGeminiTutor(message);
+                document.getElementById(typingId)?.remove();
+                appendChatMessage('ai', reply);
+                addXP(10);
+            } catch (err) {
+                document.getElementById(typingId)?.remove();
+                showToast('Could not reach Ji-won right now. Please try again.', 'error');
+            } finally {
+                submitBtn.disabled = false;
+                input.focus();
+            }
+        }
+
+        function sendQuickPrompt(promptText) {
+            const input = document.getElementById('chat-input');
+            input.value = promptText;
+            document.getElementById('chat-submit-btn').click();
+        }
+
+        function startRoleplayMission(title, promptText) {
+            const banner = document.getElementById('tutor-mission-banner');
+            const titleEl = document.getElementById('tutor-mission-title');
+            if (banner && titleEl) {
+                titleEl.textContent = title;
+                banner.classList.remove('hidden');
+            }
+            sendQuickPrompt(promptText);
+        }
+
+        function clearChat() {
+            state.chatHistory = [];
+            const container = document.getElementById('chat-messages');
+            container.innerHTML = `
+                <div class="flex items-start gap-3.5 max-w-2xl">
+                    <div class="w-10 h-10 rounded-full sky-backdrop border-2 border-seoul-navy text-seoul-navy flex items-center justify-center font-korean font-bold text-sm shrink-0 mt-2">지원</div>
+                    <div class="space-y-3">
+                        <div class="speech-bubble px-6 py-3 inline-block">
+                            <p class="font-korean font-bold text-xl text-seoul-navy">다시 시작해요! <span class="font-sans text-sm font-bold text-brand-600">(Let's start fresh!)</span></p>
+                        </div>
+                        <div class="bg-white border-2 border-seoul-navy rounded-3xl p-4 shadow-[0_3px_0_#1e264f] text-sm text-seoul-navy font-medium">
+                            <p>Ask me anything in Korean or English!</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ==========================================
+        // 9. INITIALIZATION
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            renderHangulChart();
+            renderSyllableBuilder();
+            renderGrammarLessons();
+            updateConjugationLab();
+            updateFlashcardUI();
+            loadScramblePuzzle(0);
+            updateRankDisplay();
+        });
+    </script>
+</body>
+</html>
